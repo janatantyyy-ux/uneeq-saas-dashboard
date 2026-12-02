@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Orbit | SaaS Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">O</div>
+
+                <div>
+                    <h2>Orbit</h2>
+                    <p>Workspace</p>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+
+                <p class="nav-label">WORKSPACE</p>
+
+                <a href="#" class="nav-item active">
+                    <span>⌂</span>
+                    Overview
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span>▣</span>
+                    Projects
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span>♙</span>
+                    Team
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span>◷</span>
+                    Activity
+                </a>
+
+                <p class="nav-label second-label">MANAGE</p>
+
+                <a href="#" class="nav-item">
+                    <span>⚙</span>
+                    Settings
+                </a>
+
+            </nav>
+
+            <div class="sidebar-profile">
+
+                <div class="avatar">JH</div>
+
+                <div class="profile-text">
+                    <strong>Jana Hani</strong>
+                    <span>Administrator</span>
+                </div>
+
+                <button>⋯</button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="topbar">
+
+                <div>
+                    <p class="eyebrow">WORKSPACE OVERVIEW</p>
+
+                    <h1>Good to see you, Jana.</h1>
+
+                    <p class="subtitle">
+                        Here's what's happening across your workspace.
+                    </p>
+                </div>
+
+                <div class="top-actions">
+
+                    <button class="icon-btn">⌕</button>
+                    <button class="icon-btn notification">♢</button>
+
+                    <button class="primary-btn">
+                        <span>＋</span>
+                        New project
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- STATS -->
+            <section class="stats-grid">
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-title">Total Projects</span>
+                        <span class="stat-icon purple">▣</span>
+                    </div>
+
+                    <h2>0</h2>
+
+                    <p>
+                        <span class="positive">Live</span>
+                        from your workspace
+                    </p>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-title">Active Members</span>
+                        <span class="stat-icon blue">♙</span>
+                    </div>
+
+                    <h2>8</h2>
+
+                    <p>
+                        <span class="positive">↑ 2</span>
+                        new this month
+                    </p>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-title">Tasks Completed</span>
+                        <span class="stat-icon green">✓</span>
+                    </div>
+
+                    <h2>84%</h2>
+
+                    <p>
+                        <span class="positive">↑ 11%</span>
+                        this week
+                    </p>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-title">Pending Tasks</span>
+                        <span class="stat-icon orange">◷</span>
+                    </div>
+
+                    <h2>17</h2>
+
+                    <p>
+                        <span class="neutral">5 due</span>
+                        this week
+                    </p>
+
+                </article>
+
+            </section>
+
+
+            <!-- MAIN GRID -->
+            <section class="content-grid">
+
+                <!-- PROJECTS -->
+                <div class="panel projects-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Recent projects</h3>
+                            <p>Your team's latest work.</p>
+                        </div>
+
+                        <button class="text-btn">
+                            View all →
+                        </button>
+
+                    </div>
+
+                    <!--
+                        IMPORTANT:
+                        JavaScript will load the projects from
+                        /api/projects and place them here.
+                    -->
+                    <div class="project-list"></div>
+
+                </div>
+
+
+                <!-- ACTIVITY -->
+                <div class="panel activity-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Recent activity</h3>
+                            <p>Updates from your team.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="activity-list">
+
+                        <div class="activity">
+
+                            <div class="activity-avatar lavender">
+                                AM
+                            </div>
+
+                            <div>
+                                <p>
+                                    <strong>Amira</strong>
+                                    updated Nova Website
+                                </p>
+
+                                <span>12 minutes ago</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="activity">
+
+                            <div class="activity-avatar peach">
+                                SK
+                            </div>
+
+                            <div>
+                                <p>
+                                    <strong>Salma</strong>
+                                    completed a task
+                                </p>
+
+                                <span>48 minutes ago</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="activity">
+
+                            <div class="activity-avatar mint">
+                                NA
+                            </div>
+
+                            <div>
+                                <p>
+                                    <strong>Nour</strong>
+                                    joined Pulse Mobile
+                                </p>
+
+                                <span>2 hours ago</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="activity">
+
+                            <div class="activity-avatar sky">
+                                MK
+                            </div>
+
+                            <div>
+                                <p>
+                                    <strong>Malak</strong>
+                                    added a new comment
+                                </p>
+
+                                <span>4 hours ago</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
