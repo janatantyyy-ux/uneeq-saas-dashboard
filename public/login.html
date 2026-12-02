@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Sign in | Orbit</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="login-page">
+
+    <div
+        class="toast-container"
+        id="toast-container"
+        aria-live="polite"
+    ></div>
+
+    <main class="login-shell">
+
+        <section class="login-card">
+
+            <div class="login-brand">
+                <div class="brand-icon">
+                    O
+                </div>
+
+                <div>
+                    <h1>Orbit</h1>
+                    <p>SaaS Workspace</p>
+                </div>
+            </div>
+
+            <div class="login-heading">
+                <p class="eyebrow">
+                    WELCOME BACK
+                </p>
+
+                <h2>Sign in to your workspace</h2>
+
+                <p>
+                    Enter your account details to continue to the dashboard.
+                </p>
+            </div>
+
+            <form
+                class="login-form"
+                id="login-form"
+                novalidate
+            >
+
+                <div class="login-field">
+
+                    <label for="login-email">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="login-email"
+                        autocomplete="email"
+                        placeholder="you@example.com"
+                        required
+                    >
+
+                    <span
+                        class="field-error"
+                        id="email-error"
+                    ></span>
+
+                </div>
+
+
+                <div class="login-field">
+
+                    <label for="login-password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="login-password"
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                    <span
+                        class="field-error"
+                        id="password-error"
+                    ></span>
+
+                </div>
+
+
+                <button
+                    class="login-submit"
+                    type="submit"
+                >
+                    Sign in
+                </button>
+
+            </form>
+
+
+            <div class="demo-accounts">
+
+                <p class="demo-title">
+                    Demo accounts
+                </p>
+
+                <div class="demo-account">
+
+                    <div>
+                        <strong>Administrator</strong>
+                        <span>Full workspace access</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="demo-login-btn"
+                        data-email="admin@orbit.com"
+                        data-password="Admin123!"
+                    >
+                        Use admin
+                    </button>
+
+                </div>
+
+
+                <div class="demo-account">
+
+                    <div>
+                        <strong>Member</strong>
+                        <span>Limited workspace access</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="demo-login-btn"
+                        data-email="member@orbit.com"
+                        data-password="Member123!"
+                    >
+                        Use member
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <p class="login-note">
+                Orbit demonstration workspace
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <script src="login.js"></script>
+
+</body>
+
+</html>

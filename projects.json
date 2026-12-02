@@ -1,17 +1,5 @@
 [
   {
-    "id": 1796212627632,
-    "name": "Test 2",
-    "description": "Testing Json",
-    "status": "In progress"
-  },
-  {
-    "id": 1796212567684,
-    "name": "Test Project",
-    "description": "New project",
-    "status": "In progress"
-  },
-  {
     "id": 1,
     "name": "Nova Website",
     "description": "Website redesign",

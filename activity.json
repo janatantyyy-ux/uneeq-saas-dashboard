@@ -1,0 +1,78 @@
+[
+  {
+    "id": 1796237195508,
+    "type": "project",
+    "message": "Jana Hani deleted ebd",
+    "userName": "Jana Hani",
+    "userRole": "admin",
+    "createdAt": "2026-12-02T18:46:35.508Z"
+  },
+  {
+    "id": 1796237189315,
+    "type": "project",
+    "message": "Jana Hani deleted idk girl",
+    "userName": "Jana Hani",
+    "userRole": "admin",
+    "createdAt": "2026-12-02T18:46:29.315Z"
+  },
+  {
+    "id": 1796237186620,
+    "type": "project",
+    "message": "Jana Hani deleted jioamana",
+    "userName": "Jana Hani",
+    "userRole": "admin",
+    "createdAt": "2026-12-02T18:46:26.620Z"
+  },
+  {
+    "id": 1796237164394,
+    "type": "auth",
+    "message": "Jana Hani signed in",
+    "userName": "Jana Hani",
+    "userRole": "admin",
+    "createdAt": "2026-12-02T18:46:04.394Z"
+  },
+  {
+    "id": 1796237157082,
+    "type": "auth",
+    "message": "Demo Member signed out",
+    "userName": "Demo Member",
+    "userRole": "member",
+    "createdAt": "2026-12-02T18:45:57.082Z"
+  },
+  {
+    "id": 1796236934479,
+    "type": "auth",
+    "message": "Demo Member signed in",
+    "userName": "Demo Member",
+    "userRole": "member",
+    "createdAt": "2026-12-02T18:42:14.479Z"
+  },
+  {
+    "id": 1796233827872,
+    "type": "auth",
+    "message": "Jana Hani signed out",
+    "userName": "Jana Hani",
+    "userRole": "admin",
+    "createdAt": "2026-12-02T17:50:27.872Z"
+  },
+  {
+    "id": 1796233789800,
+    "type": "auth",
+    "message": "Jana Hani signed in",
+    "userName": "Jana Hani",
+    "userRole": "admin",
+    "createdAt": "2026-12-02T17:49:49.801Z"
+  },
+  {
+    "id": 1,
+    "type": "project",
+    "message": "Amira updated Nova Website",
+    "createdAt": "2026-12-02T17:47:55.402Z"
+  },
+  {
+    "id": 2,
+    "type": "team",
+    "message": "Nour joined Pulse Mobile",
+    "createdAt": "2026-12-02T17:47:55.470Z"
+  }
+]

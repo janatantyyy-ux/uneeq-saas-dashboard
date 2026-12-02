@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "Jana Hani",
+    "role": "Administrator",
+    "initials": "JH"
+  },
+  {
+    "id": 3,
+    "name": "Salma",
+    "role": "Developer",
+    "initials": "SK"
+  },
+  {
+    "id": 6,
+    "name": "Omar",
+    "role": "Backend Developer",
+    "initials": "OA"
+  },
+  {
+    "id": 7,
+    "name": "Laila",
+    "role": "UX Researcher",
+    "initials": "LH"
+  },
+  {
+    "id": 8,
+    "name": "Karim",
+    "role": "Frontend Developer",
+    "initials": "KA"
+  }
+]

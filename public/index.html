@@ -3,7 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>Orbit | SaaS Dashboard</title>
 
@@ -12,63 +16,123 @@
 
 <body>
 
+    <!-- TOAST NOTIFICATIONS -->
+    <div
+        class="toast-container"
+        id="toast-container"
+        aria-live="polite"
+    ></div>
+
+
+    <!-- DASHBOARD -->
     <div class="dashboard">
 
         <!-- SIDEBAR -->
         <aside class="sidebar">
 
             <div class="brand">
-                <div class="brand-icon">O</div>
+
+                <div class="brand-icon">
+                    O
+                </div>
 
                 <div>
                     <h2>Orbit</h2>
                     <p>Workspace</p>
                 </div>
+
             </div>
 
+
+            <!-- NAVIGATION -->
             <nav class="nav-menu">
 
-                <p class="nav-label">WORKSPACE</p>
+                <p class="nav-label">
+                    WORKSPACE
+                </p>
 
-                <a href="#" class="nav-item active">
+                <a
+                    href="#overview"
+                    class="nav-item active"
+                    data-section="Overview"
+                >
                     <span>⌂</span>
                     Overview
                 </a>
 
-                <a href="#" class="nav-item">
+                <a
+                    href="#projects-section"
+                    class="nav-item"
+                    data-section="Projects"
+                >
                     <span>▣</span>
                     Projects
                 </a>
 
-                <a href="#" class="nav-item">
+                <a
+                    href="#team-section"
+                    class="nav-item"
+                    data-section="Team"
+                >
                     <span>♙</span>
                     Team
                 </a>
 
-                <a href="#" class="nav-item">
+                <a
+                    href="#activity-section"
+                    class="nav-item"
+                    data-section="Activity"
+                >
                     <span>◷</span>
                     Activity
                 </a>
 
-                <p class="nav-label second-label">MANAGE</p>
+                <p class="nav-label second-label">
+                    MANAGE
+                </p>
 
-                <a href="#" class="nav-item">
+                <a
+                    href="#settings-section"
+                    class="nav-item"
+                    data-section="Settings"
+                >
                     <span>⚙</span>
                     Settings
                 </a>
 
             </nav>
 
+
+            <!-- LOGGED-IN PROFILE -->
             <div class="sidebar-profile">
 
-                <div class="avatar">JH</div>
-
-                <div class="profile-text">
-                    <strong>Jana Hani</strong>
-                    <span>Administrator</span>
+                <div
+                    class="avatar"
+                    id="current-user-avatar"
+                >
+                    U
                 </div>
 
-                <button>⋯</button>
+                <div class="profile-text">
+
+                    <strong id="current-user-name">
+                        Loading...
+                    </strong>
+
+                    <span id="current-user-role">
+                        Checking role...
+                    </span>
+
+                </div>
+
+                <button
+                    class="logout-btn"
+                    type="button"
+                    title="Sign out"
+                    aria-label="Sign out"
+                >
+                    ↪
+                </button>
 
             </div>
 
@@ -76,27 +140,62 @@
 
 
         <!-- MAIN CONTENT -->
-        <main class="main-content">
+        <main
+            class="main-content"
+            id="overview"
+        >
 
             <!-- HEADER -->
             <header class="topbar">
 
                 <div>
-                    <p class="eyebrow">WORKSPACE OVERVIEW</p>
 
-                    <h1>Good to see you, Jana.</h1>
+                    <p class="eyebrow">
+                        WORKSPACE OVERVIEW
+                    </p>
+
+                    <h1 id="dashboard-greeting">
+                        Welcome back.
+                    </h1>
 
                     <p class="subtitle">
                         Here's what's happening across your workspace.
                     </p>
+
                 </div>
+
 
                 <div class="top-actions">
 
-                    <button class="icon-btn">⌕</button>
-                    <button class="icon-btn notification">♢</button>
+                    <span
+                        class="role-badge"
+                        id="role-badge"
+                    >
+                        Loading role
+                    </span>
 
-                    <button class="primary-btn">
+                    <button
+                        class="icon-btn search-button"
+                        type="button"
+                        title="Search projects"
+                        aria-label="Search projects"
+                    >
+                        ⌕
+                    </button>
+
+                    <button
+                        class="icon-btn notification"
+                        type="button"
+                        title="Notifications"
+                        aria-label="Notifications"
+                    >
+                        ♢
+                    </button>
+
+                    <button
+                        class="primary-btn admin-only"
+                        type="button"
+                    >
                         <span>＋</span>
                         New project
                     </button>
@@ -106,20 +205,32 @@
             </header>
 
 
-            <!-- STATS -->
+            <!-- STATISTICS -->
             <section class="stats-grid">
 
                 <article class="stat-card">
 
                     <div class="stat-top">
-                        <span class="stat-title">Total Projects</span>
-                        <span class="stat-icon purple">▣</span>
+
+                        <span class="stat-title">
+                            Total Projects
+                        </span>
+
+                        <span class="stat-icon purple">
+                            ▣
+                        </span>
+
                     </div>
 
-                    <h2>0</h2>
+                    <h2 id="total-projects-count">
+                        0
+                    </h2>
 
                     <p>
-                        <span class="positive">Live</span>
+                        <span class="positive">
+                            Live
+                        </span>
+
                         from your workspace
                     </p>
 
@@ -129,15 +240,27 @@
                 <article class="stat-card">
 
                     <div class="stat-top">
-                        <span class="stat-title">Active Members</span>
-                        <span class="stat-icon blue">♙</span>
+
+                        <span class="stat-title">
+                            Active Members
+                        </span>
+
+                        <span class="stat-icon blue">
+                            ♙
+                        </span>
+
                     </div>
 
-                    <h2>8</h2>
+                    <h2 id="active-members-count">
+                        0
+                    </h2>
 
                     <p>
-                        <span class="positive">↑ 2</span>
-                        new this month
+                        <span class="positive">
+                            Active
+                        </span>
+
+                        workspace members
                     </p>
 
                 </article>
@@ -146,15 +269,27 @@
                 <article class="stat-card">
 
                     <div class="stat-top">
-                        <span class="stat-title">Tasks Completed</span>
-                        <span class="stat-icon green">✓</span>
+
+                        <span class="stat-title">
+                            Completed Projects
+                        </span>
+
+                        <span class="stat-icon green">
+                            ✓
+                        </span>
+
                     </div>
 
-                    <h2>84%</h2>
+                    <h2 id="completed-projects-count">
+                        0
+                    </h2>
 
                     <p>
-                        <span class="positive">↑ 11%</span>
-                        this week
+                        <span class="positive">
+                            Updated
+                        </span>
+
+                        from project statuses
                     </p>
 
                 </article>
@@ -163,15 +298,27 @@
                 <article class="stat-card">
 
                     <div class="stat-top">
-                        <span class="stat-title">Pending Tasks</span>
-                        <span class="stat-icon orange">◷</span>
+
+                        <span class="stat-title">
+                            Projects In Progress
+                        </span>
+
+                        <span class="stat-icon orange">
+                            ◷
+                        </span>
+
                     </div>
 
-                    <h2>17</h2>
+                    <h2 id="pending-projects-count">
+                        0
+                    </h2>
 
                     <p>
-                        <span class="neutral">5 due</span>
-                        this week
+                        <span class="neutral">
+                            Active
+                        </span>
+
+                        projects underway
                     </p>
 
                 </article>
@@ -179,117 +326,389 @@
             </section>
 
 
-            <!-- MAIN GRID -->
+            <!-- PROJECTS + ACTIVITY -->
             <section class="content-grid">
 
                 <!-- PROJECTS -->
-                <div class="panel projects-panel">
+                <div
+                    class="panel projects-panel"
+                    id="projects-section"
+                >
 
                     <div class="panel-header">
 
                         <div>
                             <h3>Recent projects</h3>
-                            <p>Your team's latest work.</p>
+
+                            <p>
+                                Your team's latest work.
+                            </p>
                         </div>
 
-                        <button class="text-btn">
+                        <button
+                            class="text-btn"
+                            type="button"
+                        >
                             View all →
                         </button>
 
                     </div>
 
-                    <!--
-                        IMPORTANT:
-                        JavaScript will load the projects from
-                        /api/projects and place them here.
-                    -->
+
+                    <!-- PROJECT FILTERS -->
+                    <div class="project-toolbar">
+
+                        <div class="filter-group">
+
+                            <button
+                                class="filter-btn active"
+                                data-status="All"
+                                type="button"
+                            >
+                                All
+                            </button>
+
+                            <button
+                                class="filter-btn"
+                                data-status="In progress"
+                                type="button"
+                            >
+                                In progress
+                            </button>
+
+                            <button
+                                class="filter-btn"
+                                data-status="In review"
+                                type="button"
+                            >
+                                In review
+                            </button>
+
+                            <button
+                                class="filter-btn"
+                                data-status="Completed"
+                                type="button"
+                            >
+                                Completed
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DYNAMIC PROJECT LIST -->
                     <div class="project-list"></div>
+
+
+                    <!-- EMPTY STATE -->
+                    <div
+                        class="project-empty-state"
+                        hidden
+                    >
+                        <strong>
+                            No projects found
+                        </strong>
+
+                        <span>
+                            Try changing your search or filter.
+                        </span>
+                    </div>
+
+
+                    <!-- PAGINATION -->
+                    <div class="project-pagination">
+
+                        <button
+                            class="pagination-btn prev-page"
+                            type="button"
+                        >
+                            ← Previous
+                        </button>
+
+                        <span class="page-info">
+                            Page 1 of 1
+                        </span>
+
+                        <button
+                            class="pagination-btn next-page"
+                            type="button"
+                        >
+                            Next →
+                        </button>
+
+                    </div>
 
                 </div>
 
 
-                <!-- ACTIVITY -->
-                <div class="panel activity-panel">
+                <!-- ACTIVITY PREVIEW -->
+                <div
+                    class="panel activity-panel"
+                    id="activity-section"
+                >
 
                     <div class="panel-header">
 
                         <div>
                             <h3>Recent activity</h3>
-                            <p>Updates from your team.</p>
+
+                            <p>
+                                Real updates from your workspace.
+                            </p>
+                        </div>
+
+                        <button
+                            class="refresh-activity-btn"
+                            type="button"
+                            title="Refresh activity"
+                        >
+                            ↻
+                        </button>
+
+                    </div>
+
+
+                    <!-- DYNAMIC ACTIVITY LIST -->
+                    <div class="activity-list">
+
+                        <div class="activity-loading">
+                            Loading activity...
                         </div>
 
                     </div>
 
-                    <div class="activity-list">
 
-                        <div class="activity">
+                    <!-- ACTIVITY EMPTY STATE -->
+                    <div
+                        class="activity-empty-state"
+                        hidden
+                    >
+                        <strong>
+                            No activity yet
+                        </strong>
 
-                            <div class="activity-avatar lavender">
-                                AM
-                            </div>
+                        <span>
+                            Workspace actions will appear here.
+                        </span>
+                    </div>
 
-                            <div>
-                                <p>
-                                    <strong>Amira</strong>
-                                    updated Nova Website
-                                </p>
+                </div>
 
-                                <span>12 minutes ago</span>
-                            </div>
+            </section>
+
+
+            <!-- TEAM SECTION -->
+            <section
+                class="team-section"
+                id="team-section"
+            >
+
+                <div class="team-heading">
+
+                    <div>
+
+                        <p class="eyebrow">
+                            YOUR WORKSPACE
+                        </p>
+
+                        <h2>Team members</h2>
+
+                        <p>
+                            People currently working across your projects.
+                        </p>
+
+                    </div>
+
+                    <button
+                        class="invite-btn admin-only"
+                        type="button"
+                    >
+                        + Invite member
+                    </button>
+
+                </div>
+
+
+                <!-- DYNAMIC TEAM GRID -->
+                <div class="team-grid"></div>
+
+
+                <!-- TEAM EMPTY STATE -->
+                <div
+                    class="team-empty-state"
+                    hidden
+                >
+                    <strong>
+                        No team members found
+                    </strong>
+
+                    <span>
+                        Invite someone to join the workspace.
+                    </span>
+                </div>
+
+            </section>
+
+
+            <!-- SETTINGS SECTION -->
+            <section
+                class="settings-section"
+                id="settings-section"
+            >
+
+                <div class="settings-heading">
+
+                    <p class="eyebrow">
+                        WORKSPACE SETTINGS
+                    </p>
+
+                    <h2>Settings</h2>
+
+                    <p>
+                        Manage your workspace preferences.
+                    </p>
+
+                </div>
+
+
+                <!-- MEMBER PERMISSION MESSAGE -->
+                <div
+                    class="permission-message member-only"
+                    hidden
+                >
+                    <strong>
+                        View-only settings
+                    </strong>
+
+                    <span>
+                        Only administrators can change workspace settings.
+                    </span>
+                </div>
+
+
+                <div class="settings-grid">
+
+                    <!-- WORKSPACE DETAILS -->
+                    <div class="settings-card">
+
+                        <h3>Workspace details</h3>
+
+                        <p class="settings-description">
+                            Update the basic information for your workspace.
+                        </p>
+
+
+                        <div class="settings-field">
+
+                            <label for="workspace-name">
+                                Workspace name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="workspace-name"
+                                value="Orbit"
+                                maxlength="50"
+                            >
 
                         </div>
 
 
-                        <div class="activity">
+                        <div class="settings-field">
 
-                            <div class="activity-avatar peach">
-                                SK
-                            </div>
+                            <label for="display-name">
+                                Display name
+                            </label>
 
-                            <div>
-                                <p>
-                                    <strong>Salma</strong>
-                                    completed a task
-                                </p>
-
-                                <span>48 minutes ago</span>
-                            </div>
+                            <input
+                                type="text"
+                                id="display-name"
+                                value="Jana Hani"
+                                maxlength="50"
+                            >
 
                         </div>
 
 
-                        <div class="activity">
+                        <button
+                            class="save-settings-btn admin-only"
+                            type="button"
+                        >
+                            Save changes
+                        </button>
 
-                            <div class="activity-avatar mint">
-                                NA
-                            </div>
+                    </div>
+
+
+                    <!-- PREFERENCES -->
+                    <div class="settings-card">
+
+                        <h3>Preferences</h3>
+
+                        <p class="settings-description">
+                            Choose how your workspace behaves.
+                        </p>
+
+
+                        <div class="setting-option">
 
                             <div>
-                                <p>
-                                    <strong>Nour</strong>
-                                    joined Pulse Mobile
-                                </p>
+                                <strong>
+                                    Email notifications
+                                </strong>
 
-                                <span>2 hours ago</span>
+                                <span>
+                                    Receive workspace updates.
+                                </span>
                             </div>
+
+                            <input
+                                type="checkbox"
+                                id="email-notifications"
+                                checked
+                            >
 
                         </div>
 
 
-                        <div class="activity">
-
-                            <div class="activity-avatar sky">
-                                MK
-                            </div>
+                        <div class="setting-option">
 
                             <div>
-                                <p>
-                                    <strong>Malak</strong>
-                                    added a new comment
-                                </p>
+                                <strong>
+                                    Project updates
+                                </strong>
 
-                                <span>4 hours ago</span>
+                                <span>
+                                    Notify me when projects change.
+                                </span>
                             </div>
+
+                            <input
+                                type="checkbox"
+                                id="project-updates"
+                                checked
+                            >
+
+                        </div>
+
+
+                        <div class="setting-option">
+
+                            <div>
+                                <strong>
+                                    Weekly summary
+                                </strong>
+
+                                <span>
+                                    Receive a weekly activity summary.
+                                </span>
+                            </div>
+
+                            <input
+                                type="checkbox"
+                                id="weekly-summary"
+                            >
 
                         </div>
 
@@ -302,6 +721,7 @@
         </main>
 
     </div>
+
 
     <script src="script.js"></script>
 
