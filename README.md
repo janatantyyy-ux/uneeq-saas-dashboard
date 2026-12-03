@@ -1,20 +1,24 @@
 # Orbit SaaS Dashboard
 
-Orbit is a full-stack SaaS workspace dashboard built to demonstrate modern web development concepts including authentication, role-based access control, CRUD operations, API integration, filtering, pagination, validation, persistent data, and responsive design.
+Orbit is a full-stack SaaS workspace dashboard built to demonstrate modern web development concepts including user registration, authentication, role-based access control, CRUD operations, API integration, filtering, pagination, validation, database integration, activity tracking, and responsive design.
 
-The application includes two user roles with different permissions and allows users to manage projects, team members, workspace settings, and activity through a Node.js and Express backend.
+Users can create their own accounts, sign in securely, and access the workspace according to their assigned role. New accounts automatically receive the Member role, while Administrator accounts have additional workspace management permissions.
 
 ## Features
 
-### Authentication and Access Control
+### Authentication and User Registration
 
-- Secure login and logout system
+- Create a personal Orbit account
+- Sign in and log out
 - Session-based authentication
+- Password hashing with bcryptjs
+- PostgreSQL user storage
+- Duplicate-email protection
 - Administrator and Member roles
-- Role-based permissions
+- New registrations automatically receive the Member role
 - Protected dashboard and API routes
-- Login rate limiting
-- Password hashing
+- Role-based permissions
+- Authentication rate limiting
 - Session expiration handling
 
 ### Administrator Permissions
@@ -60,7 +64,7 @@ Members cannot create or delete projects, manage team members, or modify workspa
   - Completed
 - Pagination
 - Project empty states
-- Persistent project data
+- Project data storage
 
 ## Team Management
 
@@ -70,7 +74,7 @@ Members cannot create or delete projects, manage team members, or modify workspa
 - Remove members
 - Automatic initials generation
 - Dynamic active-member counter
-- Persistent team data
+- Team data storage
 
 ## Workspace Settings
 
@@ -79,13 +83,13 @@ Members cannot create or delete projects, manage team members, or modify workspa
 - Email notification preferences
 - Project update preferences
 - Weekly summary preference
-- Persistent settings
 - Read-only settings for Member accounts
 
 ## Activity Tracking
 
 Orbit records important workspace actions including:
 
+- Account creation
 - User login and logout
 - Project creation
 - Project updates
@@ -118,6 +122,10 @@ The dashboard includes:
 The application includes:
 
 - Required-field validation
+- Email validation
+- Password-length validation
+- Password confirmation
+- Duplicate-account protection
 - Project status validation
 - Invalid-login handling
 - Permission errors
@@ -125,7 +133,7 @@ The application includes:
 - Empty states
 - Delete confirmations
 - Toast notifications
-- Login attempt rate limiting
+- Authentication attempt rate limiting
 
 ## Technologies Used
 
@@ -147,14 +155,20 @@ The application includes:
 - bcryptjs
 - Helmet
 - express-rate-limit
+- node-postgres (`pg`)
 
-### Data and Development Tools
+### Database and Data
 
-- JSON data storage
+- PostgreSQL for registered user accounts and authentication data
+- JSON storage for workspace projects, team data, settings, and activity
+
+### Development and Deployment
+
 - Git
 - GitHub
 - VS Code
-- Railway deployment
+- Railway
+- Railway PostgreSQL
 
 ## Project Structure
 
@@ -164,10 +178,12 @@ public/
 - index.html
 - login.html
 - login.js
+- signup.html
+- signup.js
 - script.js
 - style.css
 
-Data:
+Workspace data:
 - projects.json
 - team.json
 - settings.json
@@ -184,129 +200,156 @@ Configuration:
 Documentation:
 - README.md
 
-Runtime-generated authentication and session files are excluded from Git.
+Runtime session files and sensitive configuration are excluded from Git.
 
 ## API Endpoints
 
 ### Authentication
 
-POST /api/auth/login
+**POST /api/auth/register**
 
-Logs a user into the application.
+Creates a new user account. New users automatically receive the Member role. Passwords are hashed before being stored in PostgreSQL.
 
-POST /api/auth/logout
+**POST /api/auth/login**
+
+Authenticates an existing user and starts a session.
+
+**POST /api/auth/logout**
 
 Ends the authenticated user session.
 
-GET /api/auth/me
+**GET /api/auth/me**
 
 Returns the currently authenticated user.
 
-GET /api/user
+**GET /api/user**
 
 Returns the current user and their application permissions.
 
 ### Projects
 
-GET /api/projects
+**GET /api/projects**
 
 Returns all projects.
 
-POST /api/projects
+**POST /api/projects**
 
 Creates a project. Administrator access is required.
 
-PUT /api/projects/:id
+**PUT /api/projects/:id**
 
 Updates a project.
 
-DELETE /api/projects/:id
+**DELETE /api/projects/:id**
 
 Deletes a project. Administrator access is required.
 
 ### Team
 
-GET /api/team
+**GET /api/team**
 
 Returns all team members.
 
-POST /api/team
+**POST /api/team**
 
 Creates a team member. Administrator access is required.
 
-PUT /api/team/:id
+**PUT /api/team/:id**
 
 Updates a team member. Administrator access is required.
 
-DELETE /api/team/:id
+**DELETE /api/team/:id**
 
 Removes a team member. Administrator access is required.
 
 ### Settings
 
-GET /api/settings
+**GET /api/settings**
 
 Returns workspace settings.
 
-PUT /api/settings
+**PUT /api/settings**
 
 Updates workspace settings. Administrator access is required.
 
 ### Activity
 
-GET /api/activity
+**GET /api/activity**
 
 Returns recent workspace activity.
 
 ### Health Check
 
-GET /api/health
+**GET /api/health**
 
-Returns the application health status.
+Returns the application and database health status.
+
+## Create Your Own Account
+
+Visitors can create their own Orbit account from the **Create account** link on the login page.
+
+Registration requires:
+
+- Full name
+- Valid email address
+- Password of at least 8 characters
+- Password confirmation
+
+New accounts automatically join the workspace with the **Member** role.
+
+After registration, the user is signed in automatically and can later log out and sign back in using the same credentials.
 
 ## Demo Accounts
+
+The application also includes demonstration accounts for testing role-based functionality.
 
 ### Administrator
 
 Email:
 
-admin@orbit.com
+`admin@orbit.com`
 
 Password:
 
-Admin123!
+`Admin123!`
 
 ### Member
 
 Email:
 
-member@orbit.com
+`member@orbit.com`
 
 Password:
 
-Member123!
+`Member123!`
 
-These accounts are intended only for demonstrating the application's role-based functionality.
+The demo accounts are not required for normal visitors. Visitors can create their own Member accounts.
 
-## How to Run Locally
+## How to Run the Project
 
 1. Clone the repository.
 
-2. Open the project directory.
+2. Open the project folder in VS Code.
 
 3. Install dependencies:
 
-npm install
+`npm install`
 
-4. Start the server:
+4. Configure the required environment variables:
 
-node server.js
+`DATABASE_URL`
 
-5. Open:
+`SESSION_SECRET`
 
-http://localhost:3000
+5. Start the server:
 
-6. Sign in using either demo account.
+`node server.js`
+
+6. Open:
+
+`http://localhost:3000`
+
+7. Either create a new account or sign in with an existing account.
 
 ## Security
 
@@ -315,15 +358,36 @@ The application demonstrates several backend security concepts including:
 - Password hashing
 - HTTP-only session cookies
 - Session-based authentication
-- Route protection
+- Protected routes
 - Role-based authorization
-- Login rate limiting
+- Authentication rate limiting
 - Security headers
-- Environment-variable support for the session secret
+- Duplicate-email protection
+- Server-side validation
+- Environment variables for database and session configuration
 
-Authentication data and runtime session files are excluded from the Git repository.
+Registered-user passwords are stored as hashes rather than plaintext passwords.
 
-For deployment, SESSION_SECRET should be configured as an environment variable rather than stored directly in the repository.
+New users cannot register themselves as administrators. Public registration automatically assigns the Member role.
+
+Sensitive database and session configuration is provided through environment variables rather than being stored in the repository.
+
+## PostgreSQL Integration
+
+Orbit uses PostgreSQL for persistent registered-user accounts.
+
+When the server starts, it creates the required users table if it does not already exist.
+
+The database stores:
+
+- User ID
+- Name
+- Email
+- Password hash
+- Role
+- Account creation time
+
+The application connects to PostgreSQL using the `DATABASE_URL` environment variable.
 
 ## Responsive Design
 
@@ -334,7 +398,7 @@ Orbit is designed to adapt across:
 - Tablet
 - Mobile
 
-The sidebar, dashboard statistics, projects, team cards, settings, login page, and controls adapt to smaller screen sizes.
+The sidebar, dashboard statistics, projects, team cards, settings, authentication pages, and controls adapt to smaller screen sizes.
 
 ## Live Demo
 
@@ -344,50 +408,39 @@ Live application:
 
 https://uneeq-saas-dashboard-production.up.railway.app
 
-The deployed application supports the same authentication and role-based functionality as the local version.
+Visitors can create their own Member account directly from the live application.
 
-### Demo Login
+The deployed application supports authentication, registration, role-based access, project and team management, workspace settings, activity tracking, search, filtering, and pagination.
 
-Administrator:
-
-admin@orbit.com
-
-Password:
-
-Admin123!
-
-Member:
-
-member@orbit.com
-
-Password:
-
-Member123!
 ## Screenshots
 
-Final screenshots will include:
+Final screenshots can include:
 
 1. Orbit login page
-2. Administrator dashboard
-3. Project management and filters
-4. Team management
-5. Workspace settings
-6. Member role with restricted permissions
+2. Create Account page
+3. Administrator dashboard
+4. Project management and filters
+5. Team management
+6. Workspace settings
+7. Member account with restricted permissions
 
-## Known Limitation
+## Current Data Architecture
 
-The current demonstration version stores application data in JSON files.
+Registered-user accounts are stored in PostgreSQL.
 
-For a production application, a dedicated database would be preferable for durable, scalable data storage, especially when deploying to cloud environments where local filesystem storage may not be permanent.
+The current workspace demonstration data for projects, team members, settings, and activity uses JSON files.
+
+A future production version could migrate the remaining workspace data to PostgreSQL so all application data uses durable database storage.
 
 ## Future Improvements
 
 Potential future improvements include:
 
-- Migration from JSON storage to PostgreSQL or another database
-- User registration
+- Migrate projects, team data, settings, and activity from JSON to PostgreSQL
 - Password reset functionality
+- Email verification
 - Email invitations
+- User profile management
 - More detailed task management
 - Project assignment to specific members
 - Advanced activity filtering
@@ -404,9 +457,13 @@ While building Orbit, I practiced:
 - REST API development
 - Express routing
 - CRUD operations
+- User registration
 - Authentication
 - Role-based authorization
+- Password hashing
 - Session management
+- PostgreSQL integration
+- SQL queries
 - Responsive web design
 - DOM manipulation
 - Fetch API requests
@@ -414,7 +471,8 @@ While building Orbit, I practiced:
 - Form validation
 - Error handling
 - Git and GitHub version control
-- Cloud deployment workflow
+- Environment variables
+- Cloud deployment with Railway
 
 ## Author
 
