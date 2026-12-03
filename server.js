@@ -6,10 +6,10 @@ const FileStoreFactory = require("session-file-store");
 const bcrypt = require("bcryptjs");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
+const { Pool } = require("pg");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
 const FileStore = FileStoreFactory(session);
 
 
@@ -18,14 +18,95 @@ const FileStore = FileStoreFactory(session);
 ======================================== */
 
 const publicFolder = path.join(__dirname, "public");
-
 const projectsFile = path.join(__dirname, "projects.json");
 const teamFile = path.join(__dirname, "team.json");
 const settingsFile = path.join(__dirname, "settings.json");
-const usersFile = path.join(__dirname, "users.json");
 const activityFile = path.join(__dirname, "activity.json");
-
 const sessionsFolder = path.join(__dirname, "sessions");
+
+
+/* ========================================
+   POSTGRESQL
+======================================== */
+
+if (!process.env.DATABASE_URL) {
+    console.error("DATABASE_URL is missing.");
+    process.exit(1);
+}
+
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+
+    ssl:
+        process.env.NODE_ENV === "production"
+            ? {
+                rejectUnauthorized: false
+            }
+            : false
+});
+
+
+async function initializeDatabase() {
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS users (
+            id BIGSERIAL PRIMARY KEY,
+            name VARCHAR(100) NOT NULL,
+            email VARCHAR(255) UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role VARCHAR(20) NOT NULL DEFAULT 'member',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+            CONSTRAINT valid_role
+            CHECK (role IN ('admin', 'member'))
+        )
+    `);
+
+    const adminHash = await bcrypt.hash(
+        "Admin123!",
+        12
+    );
+
+    const memberHash = await bcrypt.hash(
+        "Member123!",
+        12
+    );
+
+    await pool.query(
+        `
+            INSERT INTO users (
+                name,
+                email,
+                password_hash,
+                role
+            )
+            VALUES ($1, $2, $3, 'admin')
+            ON CONFLICT (email) DO NOTHING
+        `,
+        [
+            "Jana Hani",
+            "admin@orbit.com",
+            adminHash
+        ]
+    );
+
+    await pool.query(
+        `
+            INSERT INTO users (
+                name,
+                email,
+                password_hash,
+                role
+            )
+            VALUES ($1, $2, $3, 'member')
+            ON CONFLICT (email) DO NOTHING
+        `,
+        [
+            "Demo Member",
+            "member@orbit.com",
+            memberHash
+        ]
+    );
+}
 
 
 /* ========================================
@@ -70,20 +151,28 @@ function ensureJsonFile(filePath, defaultValue) {
     }
 }
 
+
 function readJsonFile(filePath, fallback) {
     try {
         ensureJsonFile(filePath, fallback);
 
-        const data = fs.readFileSync(filePath, "utf8");
+        const data = fs.readFileSync(
+            filePath,
+            "utf8"
+        );
 
         return JSON.parse(data);
 
     } catch (error) {
-        console.error(`Could not read ${filePath}:`, error);
+        console.error(
+            `Could not read ${filePath}:`,
+            error
+        );
 
         return fallback;
     }
 }
+
 
 function saveJsonFile(filePath, data) {
     fs.writeFileSync(
@@ -94,10 +183,6 @@ function saveJsonFile(filePath, data) {
 }
 
 
-/* ========================================
-   INITIAL FILE SETUP
-======================================== */
-
 ensureJsonFile(projectsFile, []);
 ensureJsonFile(teamFile, []);
 ensureJsonFile(settingsFile, defaultSettings);
@@ -106,44 +191,6 @@ ensureJsonFile(activityFile, defaultActivity);
 if (!fs.existsSync(sessionsFolder)) {
     fs.mkdirSync(sessionsFolder);
 }
-
-
-/* ========================================
-   CREATE DEMO USERS
-======================================== */
-
-function createDefaultUsers() {
-    if (fs.existsSync(usersFile)) {
-        return;
-    }
-
-    const users = [
-        {
-            id: 1,
-            name: "Jana Hani",
-            email: "admin@orbit.com",
-            passwordHash: bcrypt.hashSync(
-                "Admin123!",
-                12
-            ),
-            role: "admin"
-        },
-        {
-            id: 2,
-            name: "Demo Member",
-            email: "member@orbit.com",
-            passwordHash: bcrypt.hashSync(
-                "Member123!",
-                12
-            ),
-            role: "member"
-        }
-    ];
-
-    saveJsonFile(usersFile, users);
-}
-
-createDefaultUsers();
 
 
 /* ========================================
@@ -162,7 +209,11 @@ app.use(
     })
 );
 
-app.use(express.json({ limit: "50kb" }));
+app.use(
+    express.json({
+        limit: "50kb"
+    })
+);
 
 app.use(
     express.urlencoded({
@@ -208,10 +259,10 @@ app.use(
 
 
 /* ========================================
-   LOGIN RATE LIMIT
+   AUTHENTICATION RATE LIMIT
 ======================================== */
 
-const loginLimiter = rateLimit({
+const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
     standardHeaders: true,
@@ -219,7 +270,7 @@ const loginLimiter = rateLimit({
 
     message: {
         message:
-            "Too many login attempts. Please try again later."
+            "Too many attempts. Please try again later."
     }
 });
 
@@ -231,17 +282,20 @@ const loginLimiter = rateLimit({
 function requireAuth(req, res, next) {
     if (!req.session.user) {
         return res.status(401).json({
-            message: "Please sign in to continue."
+            message:
+                "Please sign in to continue."
         });
     }
 
     next();
 }
 
+
 function requireAdmin(req, res, next) {
     if (!req.session.user) {
         return res.status(401).json({
-            message: "Please sign in to continue."
+            message:
+                "Please sign in to continue."
         });
     }
 
@@ -255,10 +309,12 @@ function requireAdmin(req, res, next) {
     next();
 }
 
+
 function canManageProjects(req, res, next) {
     if (!req.session.user) {
         return res.status(401).json({
-            message: "Please sign in to continue."
+            message:
+                "Please sign in to continue."
         });
     }
 
@@ -278,24 +334,94 @@ function canManageProjects(req, res, next) {
 }
 
 
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+        email
+    );
+}
+
+
+function createInitials(name) {
+    return String(name || "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => word.charAt(0))
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+}
+
+
+function startUserSession(
+    req,
+    res,
+    user,
+    statusCode,
+    message
+) {
+    req.session.regenerate((error) => {
+        if (error) {
+            console.error(
+                "Session regeneration error:",
+                error
+            );
+
+            return res.status(500).json({
+                message:
+                    "Could not start your session."
+            });
+        }
+
+        req.session.user = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        };
+
+        const activityMessage =
+            statusCode === 201
+                ? `${user.name} created an account`
+                : `${user.name} signed in`;
+
+        recordActivity(
+            req,
+            "auth",
+            activityMessage
+        );
+
+        res.status(statusCode).json({
+            message,
+            user: req.session.user
+        });
+    });
+}
+
+
 /* ========================================
    ACTIVITY HELPER
 ======================================== */
 
 function recordActivity(req, type, message) {
-    const activity =
-        readJsonFile(activityFile, []);
+    const activity = readJsonFile(
+        activityFile,
+        []
+    );
 
     const entry = {
         id: Date.now(),
         type,
         message,
+
         userName:
             req.session.user?.name ||
             "System",
+
         userRole:
             req.session.user?.role ||
             "system",
+
         createdAt:
             new Date().toISOString()
     };
@@ -312,128 +438,254 @@ function recordActivity(req, type, message) {
 
 
 /* ========================================
-   PUBLIC AUTHENTICATION ROUTES
+   REGISTER
+======================================== */
+
+app.post(
+    "/api/auth/register",
+    authLimiter,
+    async (req, res, next) => {
+        try {
+            const name = String(
+                req.body.name || ""
+            ).trim();
+
+            const email = String(
+                req.body.email || ""
+            )
+                .trim()
+                .toLowerCase();
+
+            const password = String(
+                req.body.password || ""
+            );
+
+            if (!name || !email || !password) {
+                return res.status(400).json({
+                    message:
+                        "Name, email, and password are required."
+                });
+            }
+
+            if (
+                name.length < 2 ||
+                name.length > 100
+            ) {
+                return res.status(400).json({
+                    message:
+                        "Name must be between 2 and 100 characters."
+                });
+            }
+
+            if (!isValidEmail(email)) {
+                return res.status(400).json({
+                    message:
+                        "Enter a valid email address."
+                });
+            }
+
+            if (password.length < 8) {
+                return res.status(400).json({
+                    message:
+                        "Password must be at least 8 characters."
+                });
+            }
+
+            const existingUser =
+                await pool.query(
+                    `
+                        SELECT id
+                        FROM users
+                        WHERE email = $1
+                    `,
+                    [email]
+                );
+
+            if (existingUser.rowCount > 0) {
+                return res.status(409).json({
+                    message:
+                        "An account with this email already exists."
+                });
+            }
+
+            const passwordHash =
+                await bcrypt.hash(
+                    password,
+                    12
+                );
+
+            const result =
+                await pool.query(
+                    `
+                        INSERT INTO users (
+                            name,
+                            email,
+                            password_hash,
+                            role
+                        )
+                        VALUES ($1, $2, $3, 'member')
+
+                        RETURNING
+                            id,
+                            name,
+                            email,
+                            role
+                    `,
+                    [
+                        name,
+                        email,
+                        passwordHash
+                    ]
+                );
+
+            startUserSession(
+                req,
+                res,
+                result.rows[0],
+                201,
+                "Account created successfully."
+            );
+
+        } catch (error) {
+            if (error.code === "23505") {
+                return res.status(409).json({
+                    message:
+                        "An account with this email already exists."
+                });
+            }
+
+            next(error);
+        }
+    }
+);
+
+
+/* ========================================
+   LOGIN
 ======================================== */
 
 app.post(
     "/api/auth/login",
-    loginLimiter,
-    async (req, res) => {
-        const email =
-            String(req.body.email || "")
+    authLimiter,
+    async (req, res, next) => {
+        try {
+            const email = String(
+                req.body.email || ""
+            )
                 .trim()
                 .toLowerCase();
 
-        const password =
-            String(req.body.password || "");
-
-        if (!email || !password) {
-            return res.status(400).json({
-                message:
-                    "Email and password are required."
-            });
-        }
-
-        const users =
-            readJsonFile(usersFile, []);
-
-        const user = users.find(
-            (item) =>
-                item.email.toLowerCase() === email
-        );
-
-        if (!user) {
-            return res.status(401).json({
-                message:
-                    "Incorrect email or password."
-            });
-        }
-
-        const passwordMatches =
-            await bcrypt.compare(
-                password,
-                user.passwordHash
+            const password = String(
+                req.body.password || ""
             );
 
-        if (!passwordMatches) {
-            return res.status(401).json({
-                message:
-                    "Incorrect email or password."
-            });
-        }
+            if (!email || !password) {
+                return res.status(400).json({
+                    message:
+                        "Email and password are required."
+                });
+            }
 
-        req.session.regenerate((error) => {
+            const result =
+                await pool.query(
+                    `
+                        SELECT
+                            id,
+                            name,
+                            email,
+                            password_hash,
+                            role
+
+                        FROM users
+
+                        WHERE email = $1
+                    `,
+                    [email]
+                );
+
+            if (result.rowCount === 0) {
+                return res.status(401).json({
+                    message:
+                        "Incorrect email or password."
+                });
+            }
+
+            const user = result.rows[0];
+
+            const passwordMatches =
+                await bcrypt.compare(
+                    password,
+                    user.password_hash
+                );
+
+            if (!passwordMatches) {
+                return res.status(401).json({
+                    message:
+                        "Incorrect email or password."
+                });
+            }
+
+            startUserSession(
+                req,
+                res,
+                user,
+                200,
+                "Login successful."
+            );
+
+        } catch (error) {
+            next(error);
+        }
+    }
+);
+
+
+/* ========================================
+   LOGOUT
+======================================== */
+
+app.post(
+    "/api/auth/logout",
+    requireAuth,
+    (req, res) => {
+        const userName =
+            req.session.user.name;
+
+        recordActivity(
+            req,
+            "auth",
+            `${userName} signed out`
+        );
+
+        req.session.destroy((error) => {
             if (error) {
                 console.error(
-                    "Session regeneration error:",
+                    "Logout error:",
                     error
                 );
 
                 return res.status(500).json({
                     message:
-                        "Could not start your session."
+                        "Could not sign out."
                 });
             }
 
-            req.session.user = {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role
-            };
-
-            recordActivity(
-                req,
-                "auth",
-                `${user.name} signed in`
-            );
+            res.clearCookie("orbit.sid");
 
             res.json({
-                message: "Login successful.",
-                user: req.session.user
+                message:
+                    "Signed out successfully."
             });
         });
     }
 );
 
 
-app.post("/api/auth/logout", requireAuth, (req, res) => {
-    const userName =
-        req.session.user.name;
-
-    recordActivity(
-        req,
-        "auth",
-        `${userName} signed out`
-    );
-
-    req.session.destroy((error) => {
-        if (error) {
-            console.error(
-                "Logout error:",
-                error
-            );
-
-            return res.status(500).json({
-                message:
-                    "Could not sign out."
-            });
-        }
-
-        res.clearCookie("orbit.sid");
-
-        res.json({
-            message:
-                "Signed out successfully."
-        });
-    });
-});
-
-
 app.get("/api/auth/me", (req, res) => {
     if (!req.session.user) {
         return res.status(401).json({
-            message: "Not signed in."
+            message:
+                "Not signed in."
         });
     }
 
@@ -453,7 +705,24 @@ app.get("/login", (req, res) => {
     }
 
     res.sendFile(
-        path.join(publicFolder, "login.html")
+        path.join(
+            publicFolder,
+            "login.html"
+        )
+    );
+});
+
+
+app.get("/signup", (req, res) => {
+    if (req.session.user) {
+        return res.redirect("/");
+    }
+
+    res.sendFile(
+        path.join(
+            publicFolder,
+            "signup.html"
+        )
     );
 });
 
@@ -464,7 +733,10 @@ app.get("/", (req, res) => {
     }
 
     res.sendFile(
-        path.join(publicFolder, "index.html")
+        path.join(
+            publicFolder,
+            "index.html"
+        )
     );
 });
 
@@ -475,14 +747,13 @@ app.get("/index.html", (req, res) => {
     }
 
     res.sendFile(
-        path.join(publicFolder, "index.html")
+        path.join(
+            publicFolder,
+            "index.html"
+        )
     );
 });
 
-
-/* ========================================
-   STATIC FRONTEND FILES
-======================================== */
 
 app.use(
     express.static(
@@ -498,80 +769,106 @@ app.use(
    HEALTH CHECK
 ======================================== */
 
-app.get("/api/health", (req, res) => {
-    res.json({
-        status: "ok",
-        timestamp:
-            new Date().toISOString()
-    });
-});
+app.get(
+    "/api/health",
+    async (req, res) => {
+        try {
+            await pool.query("SELECT 1");
+
+            res.json({
+                status: "ok",
+                database: "connected",
+                timestamp:
+                    new Date().toISOString()
+            });
+
+        } catch (error) {
+            res.status(503).json({
+                status: "error",
+                database: "disconnected",
+                timestamp:
+                    new Date().toISOString()
+            });
+        }
+    }
+);
 
 
 /* ========================================
    CURRENT USER
 ======================================== */
 
-app.get("/api/user", requireAuth, (req, res) => {
-    res.json({
-        user: req.session.user,
+app.get(
+    "/api/user",
+    requireAuth,
+    (req, res) => {
+        res.json({
+            user:
+                req.session.user,
 
-        permissions: {
-            canCreateProjects:
-                req.session.user.role === "admin",
+            permissions: {
+                canCreateProjects:
+                    req.session.user.role ===
+                    "admin",
 
-            canEditProjects: [
-                "admin",
-                "member"
-            ].includes(req.session.user.role),
+                canEditProjects: [
+                    "admin",
+                    "member"
+                ].includes(
+                    req.session.user.role
+                ),
 
-            canDeleteProjects:
-                req.session.user.role === "admin",
+                canDeleteProjects:
+                    req.session.user.role ===
+                    "admin",
 
-            canManageTeam:
-                req.session.user.role === "admin",
+                canManageTeam:
+                    req.session.user.role ===
+                    "admin",
 
-            canManageSettings:
-                req.session.user.role === "admin"
-        }
-    });
-});
+                canManageSettings:
+                    req.session.user.role ===
+                    "admin"
+            }
+        });
+    }
+);
 
 
 /* ========================================
    PROJECTS - READ
 ======================================== */
 
-app.get("/api/projects", requireAuth, (req, res) => {
-    const projects =
-        readJsonFile(projectsFile, []);
+app.get(
+    "/api/projects",
+    requireAuth,
+    (req, res) => {
+        const projects =
+            readJsonFile(
+                projectsFile,
+                []
+            );
 
-    res.json(projects);
-});
+        res.json(projects);
+    }
+);
 
 
 /* ========================================
    PROJECTS - CREATE
-   ADMIN ONLY
 ======================================== */
 
 app.post(
     "/api/projects",
     requireAdmin,
     (req, res) => {
-        const name =
-            String(req.body.name || "")
-                .trim();
+        const name = String(
+            req.body.name || ""
+        ).trim();
 
-        const description =
-            String(req.body.description || "")
-                .trim();
-
-        if (!name) {
-            return res.status(400).json({
-                message:
-                    "Project name is required."
-            });
-        }
+        const description = String(
+            req.body.description || ""
+        ).trim();
 
         if (name.length < 2) {
             return res.status(400).json({
@@ -581,14 +878,21 @@ app.post(
         }
 
         const projects =
-            readJsonFile(projectsFile, []);
+            readJsonFile(
+                projectsFile,
+                []
+            );
 
         const newProject = {
             id: Date.now(),
             name,
+
             description:
-                description || "New project",
-            status: "In progress"
+                description ||
+                "New project",
+
+            status:
+                "In progress"
         };
 
         projects.unshift(newProject);
@@ -604,14 +908,15 @@ app.post(
             `${req.session.user.name} created ${newProject.name}`
         );
 
-        res.status(201).json(newProject);
+        res.status(201).json(
+            newProject
+        );
     }
 );
 
 
 /* ========================================
    PROJECTS - UPDATE
-   ADMIN + MEMBER
 ======================================== */
 
 app.put(
@@ -621,17 +926,17 @@ app.put(
         const projectId =
             Number(req.params.id);
 
-        const name =
-            String(req.body.name || "")
-                .trim();
+        const name = String(
+            req.body.name || ""
+        ).trim();
 
-        const description =
-            String(req.body.description || "")
-                .trim();
+        const description = String(
+            req.body.description || ""
+        ).trim();
 
-        const status =
-            String(req.body.status || "")
-                .trim();
+        const status = String(
+            req.body.status || ""
+        ).trim();
 
         const allowedStatuses = [
             "In progress",
@@ -646,7 +951,11 @@ app.put(
             });
         }
 
-        if (!allowedStatuses.includes(status)) {
+        if (
+            !allowedStatuses.includes(
+                status
+            )
+        ) {
             return res.status(400).json({
                 message:
                     "Invalid project status."
@@ -654,7 +963,10 @@ app.put(
         }
 
         const projects =
-            readJsonFile(projectsFile, []);
+            readJsonFile(
+                projectsFile,
+                []
+            );
 
         const projectIndex =
             projects.findIndex(
@@ -673,8 +985,11 @@ app.put(
         const updatedProject = {
             ...projects[projectIndex],
             name,
+
             description:
-                description || "New project",
+                description ||
+                "New project",
+
             status
         };
 
@@ -699,7 +1014,6 @@ app.put(
 
 /* ========================================
    PROJECTS - DELETE
-   ADMIN ONLY
 ======================================== */
 
 app.delete(
@@ -710,7 +1024,10 @@ app.delete(
             Number(req.params.id);
 
         const projects =
-            readJsonFile(projectsFile, []);
+            readJsonFile(
+                projectsFile,
+                []
+            );
 
         const projectIndex =
             projects.findIndex(
@@ -760,63 +1077,57 @@ app.delete(
    TEAM - READ
 ======================================== */
 
-app.get("/api/team", requireAuth, (req, res) => {
-    const team =
-        readJsonFile(teamFile, []);
+app.get(
+    "/api/team",
+    requireAuth,
+    (req, res) => {
+        const team =
+            readJsonFile(
+                teamFile,
+                []
+            );
 
-    res.json(team);
-});
+        res.json(team);
+    }
+);
 
 
 /* ========================================
    TEAM - CREATE
-   ADMIN ONLY
 ======================================== */
 
 app.post(
     "/api/team",
     requireAdmin,
     (req, res) => {
-        const name =
-            String(req.body.name || "")
-                .trim();
+        const name = String(
+            req.body.name || ""
+        ).trim();
 
-        const role =
-            String(req.body.role || "")
-                .trim();
+        const role = String(
+            req.body.role || ""
+        ).trim();
 
-        if (!name) {
+        if (!name || !role) {
             return res.status(400).json({
                 message:
-                    "Team member name is required."
-            });
-        }
-
-        if (!role) {
-            return res.status(400).json({
-                message:
-                    "Team member role is required."
+                    "Team member name and role are required."
             });
         }
 
         const team =
-            readJsonFile(teamFile, []);
-
-        const initials = name
-            .split(/\s+/)
-            .map(
-                (word) =>
-                    word.charAt(0)
-            )
-            .join("")
-            .slice(0, 2)
-            .toUpperCase();
+            readJsonFile(
+                teamFile,
+                []
+            );
 
         const newMember = {
             id: Date.now(),
             name,
             role,
-            initials
+
+            initials:
+                createInitials(name)
         };
 
         team.push(newMember);
@@ -832,14 +1143,15 @@ app.post(
             `${req.session.user.name} added ${newMember.name} to the team`
         );
 
-        res.status(201).json(newMember);
+        res.status(201).json(
+            newMember
+        );
     }
 );
 
 
 /* ========================================
    TEAM - UPDATE
-   ADMIN ONLY
 ======================================== */
 
 app.put(
@@ -849,30 +1161,26 @@ app.put(
         const memberId =
             Number(req.params.id);
 
-        const name =
-            String(req.body.name || "")
-                .trim();
+        const name = String(
+            req.body.name || ""
+        ).trim();
 
-        const role =
-            String(req.body.role || "")
-                .trim();
+        const role = String(
+            req.body.role || ""
+        ).trim();
 
-        if (!name) {
+        if (!name || !role) {
             return res.status(400).json({
                 message:
-                    "Team member name is required."
-            });
-        }
-
-        if (!role) {
-            return res.status(400).json({
-                message:
-                    "Team member role is required."
+                    "Team member name and role are required."
             });
         }
 
         const team =
-            readJsonFile(teamFile, []);
+            readJsonFile(
+                teamFile,
+                []
+            );
 
         const memberIndex =
             team.findIndex(
@@ -888,21 +1196,13 @@ app.put(
             });
         }
 
-        const initials = name
-            .split(/\s+/)
-            .map(
-                (word) =>
-                    word.charAt(0)
-            )
-            .join("")
-            .slice(0, 2)
-            .toUpperCase();
-
         const updatedMember = {
             ...team[memberIndex],
             name,
             role,
-            initials
+
+            initials:
+                createInitials(name)
         };
 
         team[memberIndex] =
@@ -926,7 +1226,6 @@ app.put(
 
 /* ========================================
    TEAM - DELETE
-   ADMIN ONLY
 ======================================== */
 
 app.delete(
@@ -937,7 +1236,10 @@ app.delete(
             Number(req.params.id);
 
         const team =
-            readJsonFile(teamFile, []);
+            readJsonFile(
+                teamFile,
+                []
+            );
 
         const memberIndex =
             team.findIndex(
@@ -1004,7 +1306,6 @@ app.get(
 
 /* ========================================
    SETTINGS - UPDATE
-   ADMIN ONLY
 ======================================== */
 
 app.put(
@@ -1023,17 +1324,10 @@ app.put(
                 ""
             ).trim();
 
-        if (!workspaceName) {
+        if (!workspaceName || !displayName) {
             return res.status(400).json({
                 message:
-                    "Workspace name is required."
-            });
-        }
-
-        if (!displayName) {
-            return res.status(400).json({
-                message:
-                    "Display name is required."
+                    "Workspace name and display name are required."
             });
         }
 
@@ -1074,7 +1368,7 @@ app.put(
 
 
 /* ========================================
-   ACTIVITY - READ
+   ACTIVITY
 ======================================== */
 
 app.get(
@@ -1125,16 +1419,40 @@ app.use((error, req, res, next) => {
    START SERVER
 ======================================== */
 
-app.listen(PORT, () => {
-    console.log(
-        `Server running at http://localhost:${PORT}`
-    );
+async function startServer() {
+    try {
+        await initializeDatabase();
 
-    console.log(
-        "Admin login: admin@orbit.com / Admin123!"
-    );
+        app.listen(
+            PORT,
+            "0.0.0.0",
+            () => {
+                console.log(
+                    `Server running on port ${PORT}`
+                );
 
-    console.log(
-        "Member login: member@orbit.com / Member123!"
-    );
-});
+                console.log(
+                    "PostgreSQL connected."
+                );
+
+                console.log(
+                    "Admin login: admin@orbit.com / Admin123!"
+                );
+
+                console.log(
+                    "Member login: member@orbit.com / Member123!"
+                );
+            }
+        );
+
+    } catch (error) {
+        console.error(
+            "Could not start server:",
+            error
+        );
+
+        process.exit(1);
+    }
+}
+
+startServer();

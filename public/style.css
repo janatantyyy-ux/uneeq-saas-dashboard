@@ -2266,6 +2266,51 @@ button:disabled {
         width: 100%;
     }
 }
+/* =========================================
+   AUTH SWITCH + SIGN UP
+========================================= */
+
+.auth-switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    margin-top: 20px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+.auth-switch a {
+    color: var(--purple);
+
+    font-weight: 750;
+
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+.signup-role-note {
+    margin-top: 20px;
+
+    padding: 10px 12px;
+
+    border: 1px solid #d9e3ff;
+    border-radius: 9px;
+
+    background: var(--blue-light);
+    color: #68738c;
+
+    font-size: 8px;
+    line-height: 1.5;
+
+    text-align: center;
+}
 
 
 /* =========================================

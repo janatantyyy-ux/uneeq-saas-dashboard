@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create account | Orbit</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="login-page">
+
+    <div
+        class="toast-container"
+        id="toast-container"
+        aria-live="polite"
+    ></div>
+
+
+    <main class="login-shell">
+
+        <section class="login-card">
+
+            <div class="login-brand">
+
+                <div class="brand-icon">
+                    O
+                </div>
+
+                <div>
+                    <h1>Orbit</h1>
+                    <p>SaaS Workspace</p>
+                </div>
+
+            </div>
+
+
+            <div class="login-heading">
+
+                <p class="eyebrow">
+                    JOIN ORBIT
+                </p>
+
+                <h2>
+                    Create your account
+                </h2>
+
+                <p>
+                    Create an account to access the Orbit workspace.
+                </p>
+
+            </div>
+
+
+            <form
+                class="login-form"
+                id="signup-form"
+                novalidate
+            >
+
+                <div class="login-field">
+
+                    <label for="signup-name">
+                        Full name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="signup-name"
+                        autocomplete="name"
+                        placeholder="Your name"
+                        maxlength="100"
+                        required
+                    >
+
+                    <span
+                        class="field-error"
+                        id="name-error"
+                    ></span>
+
+                </div>
+
+
+                <div class="login-field">
+
+                    <label for="signup-email">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="signup-email"
+                        autocomplete="email"
+                        placeholder="you@example.com"
+                        required
+                    >
+
+                    <span
+                        class="field-error"
+                        id="signup-email-error"
+                    ></span>
+
+                </div>
+
+
+                <div class="login-field">
+
+                    <label for="signup-password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="signup-password"
+                        autocomplete="new-password"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        required
+                    >
+
+                    <span
+                        class="field-error"
+                        id="signup-password-error"
+                    ></span>
+
+                </div>
+
+
+                <div class="login-field">
+
+                    <label for="confirm-password">
+                        Confirm password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        autocomplete="new-password"
+                        placeholder="Enter your password again"
+                        minlength="8"
+                        required
+                    >
+
+                    <span
+                        class="field-error"
+                        id="confirm-password-error"
+                    ></span>
+
+                </div>
+
+
+                <button
+                    class="login-submit"
+                    type="submit"
+                >
+                    Create account
+                </button>
+
+            </form>
+
+
+            <div class="auth-switch">
+
+                <span>
+                    Already have an account?
+                </span>
+
+                <a href="/login">
+                    Sign in
+                </a>
+
+            </div>
+
+
+            <p class="signup-role-note">
+                New accounts join Orbit as workspace members.
+            </p>
+
+
+            <p class="login-note">
+                Orbit workspace
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <script src="signup.js"></script>
+
+</body>
+
+</html>
